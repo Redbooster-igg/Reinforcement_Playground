@@ -1,0 +1,32 @@
+2026-12-08 11:33:03,073 INFO    MainThread:41757 [wandb_setup.py:_flush():69] setting env: {}
+2026-12-08 11:33:03,074 INFO    MainThread:41757 [wandb_setup.py:_flush():69] setting login settings: {}
+2026-12-08 11:33:03,074 INFO    MainThread:41757 [wandb_setup.py:_flush():69] setting login settings: {'mode': 'offline'}
+2026-12-08 11:33:03,074 INFO    MainThread:41757 [wandb_init.py:_log_setup():342] Logging user logs to /home/redbooster/Desktop/TP/ppo-implementation-details/wandb/offline-run-20261208_113303-11ytp5mq/logs/debug.log
+2026-12-08 11:33:03,074 INFO    MainThread:41757 [wandb_init.py:_log_setup():343] Logging internal logs to /home/redbooster/Desktop/TP/ppo-implementation-details/wandb/offline-run-20261208_113303-11ytp5mq/logs/debug-internal.log
+2026-12-08 11:33:03,074 INFO    MainThread:41757 [wandb_init.py:init():375] calling init triggers
+2026-12-08 11:33:03,075 INFO    MainThread:41757 [wandb_init.py:init():380] wandb.init called with sweep_config: {}
+config: {'exp_name': 'ppo', 'gym_id': 'CartPole-v1', 'learning_rate': 0.00025, 'seed': 1, 'total_timesteps': 25000, 'torch_deterministic': True, 'cuda': True, 'track': True, 'wandb_project_name': 'ppo-implementation-details', 'wandb_entity': None, 'capture_video': False, 'num_envs': 4, 'num_steps': 128, 'anneal_lr': True, 'gae': True, 'gamma': 0.99, 'gae_lambda': 0.95, 'num_minibatches': 4, 'update_epochs': 4, 'norm_adv': True, 'clip_coef': 0.2, 'clip_vloss': True, 'ent_coef': 0.01, 'vf_coef': 0.5, 'max_grad_norm': 0.5, 'target_kl': None, 'batch_size': 512, 'minibatch_size': 128}
+2026-12-08 11:33:03,075 INFO    MainThread:41757 [wandb_init.py:init():424] starting backend
+2026-12-08 11:33:03,075 INFO    MainThread:41757 [backend.py:_multiprocessing_setup():70] multiprocessing start_methods=fork,spawn,forkserver, using: spawn
+2026-12-08 11:33:03,114 INFO    MainThread:41757 [backend.py:ensure_launched():135] starting backend process...
+2026-12-08 11:33:03,131 INFO    MainThread:41757 [backend.py:ensure_launched():139] started backend process with pid: 41848
+2026-12-08 11:33:03,133 INFO    MainThread:41757 [wandb_init.py:init():429] backend started and connected
+2026-12-08 11:33:03,147 INFO    MainThread:41757 [wandb_init.py:init():477] updated telemetry
+2026-12-08 11:33:03,150 INFO    MainThread:41757 [wandb_init.py:init():540] starting run threads in backend
+2026-12-08 11:33:04,293 INFO    MainThread:41757 [wandb_run.py:_console_start():1601] atexit reg
+2026-12-08 11:33:04,295 INFO    MainThread:41757 [wandb_run.py:_redirect():1475] redirect: SettingsConsole.REDIRECT
+2026-12-08 11:33:04,295 INFO    MainThread:41757 [wandb_run.py:_redirect():1480] Redirecting console.
+2026-12-08 11:33:04,299 INFO    MainThread:41757 [wandb_run.py:_redirect():1536] Redirects installed.
+2026-12-08 11:33:04,299 INFO    MainThread:41757 [wandb_init.py:init():565] run started, returning control to user process
+2026-12-08 11:33:04,300 INFO    MainThread:41757 [wandb_run.py:_tensorboard_callback():914] tensorboard callback: runs/CartPole-v1__ppo__1__1796709780, None
+2026-12-08 11:33:30,078 INFO    MainThread:41757 [wandb_run.py:_atexit_cleanup():1571] got exitcode: 0
+2026-12-08 11:33:30,080 INFO    MainThread:41757 [wandb_run.py:_restore():1543] restore
+2026-12-08 11:33:32,864 INFO    MainThread:41757 [wandb_run.py:_wait_for_finish():1693] got exit ret: 
+2026-12-08 11:33:37,966 INFO    MainThread:41757 [wandb_run.py:_wait_for_finish():1693] got exit ret: None
+2026-12-08 11:33:39,815 INFO    MainThread:41757 [wandb_run.py:_wait_for_finish():1693] got exit ret: 
+2026-12-08 11:33:39,919 INFO    MainThread:41757 [wandb_run.py:_wait_for_finish():1693] got exit ret: done: true
+exit_result {
+}
+
+2026-12-08 11:33:41,166 INFO    MainThread:41757 [wandb_run.py:_show_summary():1848] rendering summary
+2026-12-08 11:33:41,166 INFO    MainThread:41757 [wandb_run.py:_show_history():1886] rendering history

@@ -1,0 +1,24 @@
+{
+    "os": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+    "python": "3.9.25",
+    "heartbeatAt": "2026-12-08T06:03:04.063772",
+    "startedAt": "2026-12-08T06:03:03.071669",
+    "docker": null,
+    "cpu_count": 12,
+    "cuda": null,
+    "args": [
+        "--track"
+    ],
+    "state": "running",
+    "program": "/home/redbooster/Desktop/TP/ppo-implementation-details/ppo.py",
+    "codePath": "ppo.py",
+    "git": {
+        "remote": "https://github.com/vwxyzjn/ppo-implementation-details.git",
+        "commit": "fbef824effc284137943ff9c058125435ec68cd3"
+    },
+    "email": "neev.p@iggtechnologies.com",
+    "root": "/home/redbooster/Desktop/TP/ppo-implementation-details",
+    "host": "Redbooster",
+    "username": "redbooster",
+    "executable": "/home/redbooster/Desktop/TP/ppo-implementation-details/.venv/bin/python"
+}

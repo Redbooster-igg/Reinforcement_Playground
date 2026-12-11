@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title> PPO1 — Interactive Lab</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#080b12;--panel:#10151f;--panel2:#141b28;--line:#263143;--text:#edf2fa;--muted:#8997ab;--cyan:#65e0d0;--blue:#77a7ff;--amber:#ffbd69;--pink:#f47ba8;--green:#80e2a4;--mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;--display:'Manrope',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#1b2c45 0,transparent 45%),var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh}button{font:inherit;color:inherit;cursor:pointer}header{height:68px;border-bottom:1px solid #202b3a;display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#080b12cc;backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px}.mark{width:35px;height:35px;border:1px solid #42625f;background:linear-gradient(135deg,#1e3939,#17212e);border-radius:11px;display:grid;place-items:center;color:var(--cyan);font:600 13px var(--mono)}.brand-title{font:700 15px var(--display);letter-spacing:.02em}.brand-sub{color:var(--muted);font:11px var(--mono);margin-top:3px}.head-right{display:flex;gap:10px;align-items:center}.live-pill,.tag{border:1px solid var(--line);color:#aebcd0;border-radius:20px;padding:6px 10px;font:10px var(--mono);letter-spacing:.07em;text-transform:uppercase}.live-pill:before{content:'';display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 10px #80e2a4}.quiet{color:#9fabc0;font:11px var(--mono)}main{max-width:1440px;margin:auto;padding:32px 30px 55px}.intro{display:flex;align-items:end;justify-content:space-between;margin:6px 0 24px;gap:20px}.eyebrow{font:11px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--cyan);margin-bottom:11px}.intro h1{font:700 clamp(28px,3.6vw,45px)/1.1 var(--display);letter-spacing:-.045em;margin:0}.intro p{color:#a2afc1;max-width:650px;line-height:1.55;margin:12px 0 0}.intro-actions{display:flex;gap:9px;flex-shrink:0}.btn{border:1px solid #354257;background:#182130;border-radius:9px;padding:9px 13px;font-size:12px;transition:.15s}.btn:hover{border-color:#6b809b;background:#202c3d}.btn.primary{color:#091012;background:var(--cyan);border-color:var(--cyan);font-weight:700}.btn.primary:hover{background:#9af4e8}.btn.small{padding:7px 10px;font:11px var(--mono)}.layout{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(340px,.88fr);gap:15px}.card{background:linear-gradient(145deg,#111722,#0e131c);border:1px solid var(--line);border-radius:13px;overflow:hidden}.card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;border-bottom:1px solid #202b3a}.card-title{font:600 13px var(--display);display:flex;align-items:center;gap:9px}.num{font:11px var(--mono);color:var(--cyan)}.subtle{font:10px var(--mono);color:var(--muted)}#sceneWrap{height:370px;position:relative;background:radial-gradient(ellipse at 50% 70%,#1b2b3d 0%,#0c121d 62%)}#scene{width:100%;height:100%;display:block}.scene-overlay{position:absolute;top:13px;left:15px;display:flex;gap:7px}.scene-overlay .tag{background:#0b111bbd}.scene-stats{position:absolute;left:16px;right:16px;bottom:12px;display:flex;justify-content:space-between;pointer-events:none}.scene-stat{font:10px var(--mono);color:#9cacc0;background:#0b1019cc;padding:7px 9px;border:1px solid #283649;border-radius:6px}.scene-stat b{color:var(--text);font-weight:500}.simbar{padding:11px 15px;display:flex;gap:8px;align-items:center;border-top:1px solid #202b3a}.simbar .btn{font-size:11px;padding:8px 11px}.simbar label{font:10px var(--mono);color:var(--muted);margin-left:auto}.simbar input{accent-color:var(--cyan);width:105px}.right-col{display:flex;flex-direction:column;gap:15px}.network{padding:17px}.network-title{display:flex;justify-content:space-between;align-items:center}.network-title strong{font:600 13px var(--display)}.network-canvas-wrap{height:160px;margin-top:8px;position:relative}.network-canvas-wrap canvas{width:100%;height:100%}.network-labels{display:flex;justify-content:space-between;color:#728298;font:9px var(--mono);margin:0 4px}.legend{display:flex;gap:13px;margin-top:12px;font:10px var(--mono);color:#9aa9bd}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:13px 15px}.metric{background:#0c121b;border:1px solid #202b3a;border-radius:8px;padding:10px}.metric-label{font:9px var(--mono);color:#8292a8;text-transform:uppercase;letter-spacing:.08em}.metric-value{font:600 17px var(--display);margin-top:5px}.metric-value.cyan{color:var(--cyan)}.chartbox{height:103px;padding:0 12px 10px}.chartbox canvas{width:100%;height:100%}.lower{display:grid;grid-template-columns:1fr 1.15fr;gap:15px;margin-top:15px}.section-body{padding:16px 17px}.equation{background:#0a1119;border:1px solid #223044;border-radius:9px;padding:13px 14px;font:12px/1.8 var(--mono);color:#d2dbea;overflow:auto}.equation .hi{color:var(--cyan)}.equation .gold{color:var(--amber)}.explain{font-size:12px;line-height:1.65;color:#a3b1c4;margin:11px 0 0}.flow{display:flex;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap}.flow span{border:1px solid #2b3a4d;border-radius:6px;background:#121b27;padding:7px 8px;font:10px var(--mono);color:#b2c2d7}.flow i{color:#61738b;font-style:normal}.source-card{margin-top:15px}.sourcebar{padding:10px 14px;display:flex;gap:9px;align-items:center;border-bottom:1px solid #202b3a;background:#0d131d}.sourcebar .source-path{font:10px var(--mono);color:#a0aec0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.source-scroll{height:290px;overflow:auto;background:#0a0e15;padding:8px 0;font:11px/1.62 var(--mono);tab-size:4}.code-row{display:flex;white-space:pre;min-height:18px}.line-no{display:block;flex:0 0 44px;padding-right:12px;text-align:right;color:#536177;user-select:none}.line-text{color:#becad9}.code-row.active{background:#183032}.code-row.active .line-no{color:var(--cyan)}.code-row.active .line-text{color:#e3fbf5}.source-note{padding:10px 14px;color:#8797ac;font-size:10px;line-height:1.5;border-top:1px solid #1d2837}.chapters{display:flex;gap:6px;flex-wrap:wrap}.chapter{border:1px solid #2d3a4d;background:#101722;color:#a9b8ca;border-radius:7px;padding:6px 9px;font:10px var(--mono)}.chapter.active{color:var(--cyan);border-color:#3e827c;background:#102422}.bottom-note{margin-top:13px;font:10px/1.6 var(--mono);color:#708197}.bottom-note b{color:#a9b8ca;font-weight:500}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#152334;border:1px solid #39506c;border-radius:9px;padding:10px 15px;color:#d8e5f5;font:11px var(--mono);opacity:0;transition:.25s;pointer-events:none;z-index:9}.toast.show{opacity:1}.hidden{display:none!important}
+@media(max-width:900px){main{padding:25px 17px 40px}.layout{grid-template-columns:1fr}.right-col{display:grid;grid-template-columns:1fr 1fr}.intro{align-items:flex-start;flex-direction:column}.intro-actions{align-self:flex-start}.lower{grid-template-columns:1fr 1fr}}@media(max-width:620px){header{padding:0 15px}.head-right .quiet{display:none}main{padding:21px 11px 35px}.right-col,.lower{display:flex;flex-direction:column}#sceneWrap{height:300px}.intro p{font-size:13px}.source-scroll{height:250px}.simbar{flex-wrap:wrap}.simbar label{margin-left:4px}}
+.critic-strip{margin-top:12px;border-top:1px solid #202b3a;padding-top:10px;display:flex;justify-content:space-between;gap:10px;font:10px var(--mono);color:#9aa9bd}.critic-strip b{color:var(--amber);font-weight:500}.critic-strip span:last-child{color:#77879b}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div class="brand"><div class="mark">P₁</div><div><div class="brand-title">PPO1 · Interactive Lab</div><div class="brand-sub">implementation explorer / cartpole-v1</div></div></div><div class="head-right"><span class="live-pill">simulation live</span><span class="quiet" id="syncLabel">SOURCE · EMBEDDED SNAPSHOT</span></div></header>
+<main>
+<div class="intro"><div><div class="eyebrow">A visual guide to your code</div><h1>From one observation<br>to a better policy.</h1><p>Follow the CartPole agent through action sampling, trajectory collection, GAE advantage estimation, and the two separate optimizer updates in <span style="color:var(--text)">ppo1.py</span>.</p></div><div class="intro-actions"><button class="btn" id="connectBtn">↗ Connect ppo1.py</button><button class="btn primary" id="runBtn">▶ Start training sim</button></div></div>
+<div class="layout">
+<section class="card"><div class="card-head"><div class="card-title"><span class="num">01</span> CartPole · agent in the loop</div><span class="subtle" id="epochLabel">EPOCH 01 / 50</span></div><div id="sceneWrap"><canvas id="scene"></canvas><div class="scene-overlay"><span class="tag">3D PHYSICS VIEW</span><span class="tag" id="actionPill">ACTION · —</span></div><div class="scene-stats"><span class="scene-stat">θ <b id="angleRead">0.0°</b></span><span class="scene-stat">x <b id="positionRead">0.00 m</b></span><span class="scene-stat">t <b id="stepRead">0</b></span><span class="scene-stat">reward <b>+1 / step</b></span></div></div><div class="simbar"><button class="btn" id="pauseBtn">Ⅱ Pause</button><button class="btn" id="stepBtn">↦ Step</button><button class="btn" id="resetBtn">↻ Reset</button><label>SIM SPEED</label><input id="speed" type="range" min="1" max="5" value="2"><span id="speedLabel" class="subtle">2×</span></div></section>
+<div class="right-col"><section class="card"><div class="network"><div class="network-title"><strong><span class="num">02</span> Policy network · π(a|s)</strong><span class="subtle">4 → 64 → 64 → 2</span></div><div class="network-canvas-wrap"><canvas id="netCanvas"></canvas></div><div class="network-labels"><span>state</span><span>hidden · Tanh</span><span>logits → action</span></div><div class="subtle" style="margin:7px 2px 0">s = [cart x, ẋ, pole angle, angular velocity] · sample from Categorical</div><div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>left · 0</span><span><i class="dot" style="background:var(--amber)"></i>right · 1</span><span id="probRead">P = — / —</span></div><div class="critic-strip"><span><b>Critic · V(s)</b> &nbsp; 4 → 64 → 64 → 1</span><span>Adam 1e−3 · 80×</span></div></div></section>
+<section class="card"><div class="card-head"><div class="card-title"><span class="num">03</span> Training pulse</div><span class="subtle">illustrative run</span></div><div class="metrics"><div class="metric"><div class="metric-label">episode return</div><div class="metric-value cyan" id="returnMetric">—</div></div><div class="metric"><div class="metric-label">policy loss</div><div class="metric-value" id="piMetric">—</div></div><div class="metric"><div class="metric-label">value loss</div><div class="metric-value" id="vMetric">—</div></div></div><div class="chartbox"><canvas id="chart"></canvas></div></section></div></div>
+<div class="lower"><section class="card"><div class="card-head"><div class="card-title"><span class="num">04</span> Why GAE?</div><div class="chapters" id="chapters"><button class="chapter active" data-ch="gae">GAE</button><button class="chapter" data-ch="policy">Policy</button><button class="chapter" data-ch="value">Value</button><button class="chapter" data-ch="loop">Epoch loop</button></div></div><div class="section-body"><div class="equation" id="equation">δ<sub>t</sub> = r<sub>t</sub> + γ V(s<sub>t+1</sub>) − V(s<sub>t</sub>)<br><span class="hi">A<sub>t</sub></span> = δ<sub>t</sub> + (γλ) δ<sub>t+1</sub> + (γλ)² δ<sub>t+2</sub> + …<br><span class="gold">R̂<sub>t</sub></span> = r<sub>t</sub> + γr<sub>t+1</sub> + γ²r<sub>t+2</sub> + …</div><p class="explain" id="explain">The value network predicts how much reward remains. TD residuals (δ) measure prediction error; discounting their future sum by γλ gives a lower-noise learning signal. Here γ = 0.99 and λ = 0.97, so the trace fades by 0.9603 each step.</p><div class="flow"><span>4000 environment steps</span><i>→</i><span>episode slices</span><i>→</i><span>advantages + returns</span><i>→</i><span>one policy step</span><i>→</i><span>80 value steps</span></div></div></section>
+<section class="card"><div class="card-head"><div class="card-title"><span class="num">05</span> Source · follow the implementation</div><span class="subtle" id="focusLabel">GAE / RETURNS</span></div><div class="sourcebar"><span class="source-path" id="sourcePath">ppo1.py · embedded snapshot</span><button class="btn small" id="loadBtn">Choose file</button><button class="btn small" id="watchBtn" title="Watch for edits in Chromium">Watch edits</button><input id="fileInput" class="hidden" type="file" accept=".py,text/x-python,text/plain"></div><div class="source-scroll" id="sourceView"></div><div class="source-note">This page reads the selected file in your browser. “Watch edits” uses the File System Access API (Chrome / Edge) and polls the chosen file. The live scene is a teaching simulation; it does not execute PyTorch.</div></section></div>
+<div class="bottom-note"><b>Reading the code accurately:</b> despite the filename, this particular script uses the vanilla policy-gradient loss <code>−mean(log π(a|s) · Â)</code>. It has no probability ratio, clipping range, minibatches, or multiple policy epochs. The “PPO1” label is retained from your filename; this page visualizes the implementation as written.</div>
+</main><div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const EMBEDDED = `import gymnasium as gym
+import numpy as np
+import torch
+import torch.nn as nn
+from torch.distributions.categorical import Categorical
+
+def mlp(sizes, act=nn.Tanh):
+    layers=[]
+    for i in range(len(sizes)-1):
+        layers.append(nn.Linear(sizes[i], sizes[i+1]))
+        if i < len(sizes)-2:
+            layers.append(act())
+    return nn.Sequential(*layers)
+
+env = gym.make("CartPole-v1")
+obs_dim = env.observation_space.shape[0] #4
+n_acts = env.action_space.n #2 logits
+
+pi_network = mlp([obs_dim, 64, 64, n_acts])
+v_network = mlp([obs_dim, 64, 64, 1])
+
+pi_opt = torch.optim.Adam(pi_network.parameters(), lr=3e-4)
+v_opt = torch.optim.Adam(v_network.parameters(), lr=1e-3)
+
+gamma = 0.99
+lamb=0.97
+steps_per_epoch=4000
+train_v_iters=80
+
+def discount_cumsum(x, d):
+    out = np.zeros(len(x), dtype=np.float32)
+    run=0
+    for t in reversed(range(len(x))):
+        run = x[t]+d*run 
+        out[t] = run
+    return out
+
+for epoch in range(50): #200,000
+    obs_b, act_b, adv_b, ret_b = [],[],[],[]
+    ep_obs, ep_rews, ep_vals = [],[],[]
+    ep_rets = []
+    obs, _ = env.reset()
+
+    for t in range(steps_per_epoch):
+        o_t=torch.as_tensor(obs, dtype=torch.float32)
+        
+        with torch.no_grad():
+            a=Categorical(logits=pi_network(o_t)).sample().item()
+            v=v_network(o_t).item()
+        
+        o2, r, terminated, truncated, _ =env.step(a)
+        ep_obs.append(obs)
+        ep_rews.append(r)
+        ep_vals.append(v)
+        act_b.append(a)
+        
+        obs = o2
+        epoch_end = t == steps_per_epoch-1
+        
+        if terminated or truncated or epoch_end:
+            if terminated:
+                last_v = 0
+            else: #bootstrapping
+                with torch.no_grad():
+                    last_v = v_network(torch.as_tensor(obs, dtype=torch.float32)).item()
+                
+            rewards = np.array(ep_rews+[last_v])
+            values = np.array(ep_vals+[last_v])
+            
+            deltas=rewards[:-1]+gamma*values[1:]-values[:-1]
+            adv_b += list(discount_cumsum(deltas, gamma*lamb))
+            ret_b += list(discount_cumsum(rewards, gamma)[:-1])
+            obs_b += ep_obs
+            
+            if terminated or truncated:
+                ep_rets.append(sum(ep_rews))
+            obs, _ = env.reset() 
+            ep_obs, ep_rews, ep_vals=[],[],[]
+    
+    obs_t = torch.as_tensor(np.array(obs_b), dtype=torch.float32)
+    act_t = torch.as_tensor(act_b, dtype=torch.int64)
+    adv_t = torch.as_tensor(adv_b, dtype=torch.float32)
+    ret_t = torch.as_tensor(ret_b, dtype=torch.float32)
+              
+    adv_t=(adv_t-adv_t.mean())/(adv_t.std()+1e-8)
+    
+    # obs_t.shape = [4000, 4]
+    logp = Categorical(logits=pi_network(obs_t)).log_prob(act_t)
+    pi_loss = -(logp*adv_t).mean() # either up/down +ve/-ve    # VANILLA POLICY GRADIENT OBJECTIVE
+    pi_opt.zero_grad()
+    
+    pi_loss.backward() #back propagation
+    pi_opt.step()
+    
+    for _ in range(train_v_iters):
+        # MSE 
+        v_loss = ((v_network(obs_t).squeeze(-1) - ret_t) **2).mean()
+        v_opt.zero_grad()
+        v_loss.backward()
+        v_opt.step()
+    
+    print(epoch, np.mean(ep_rets))`;
+const source={text:EMBEDDED,name:'ppo1.py · embedded snapshot'};
+const lineRanges={gae:[27,77],policy:[84,92],value:[94,100],loop:[36,83]};
+const chapterInfo={gae:{label:'GAE / RETURNS',equation:`δ<sub>t</sub> = r<sub>t</sub> + γ V(s<sub>t+1</sub>) − V(s<sub>t</sub>)<br><span class="hi">A<sub>t</sub></span> = δ<sub>t</sub> + (γλ) δ<sub>t+1</sub> + (γλ)² δ<sub>t+2</sub> + …<br><span class="gold">R̂<sub>t</sub></span> = r<sub>t</sub> + γr<sub>t+1</sub> + γ²r<sub>t+2</sub> + …`,explain:'The value network predicts how much reward remains. TD residuals (δ) measure prediction error; discounting their future sum by γλ gives a lower-noise learning signal. Here γ = 0.99 and λ = 0.97, so the trace fades by 0.9603 each step.'},policy:{label:'POLICY GRADIENT',equation:`log π(a<sub>t</sub>|s<sub>t</sub>) ← Categorical(logits = π<sub>θ</sub>(s<sub>t</sub>)).log_prob(a<sub>t</sub>)<br><span class="hi">L<sub>π</sub> = − mean[ log π(a|s) · Â ]</span><br>Adam step · learning rate 3 × 10<sup>−4</sup>`,explain:'A positive advantage increases the sampled action’s log probability; a negative advantage decreases it. The advantages are normalized first. This is the vanilla policy-gradient objective in the file, with one full-batch update per epoch.'},value:{label:'VALUE REGRESSION',equation:`V<sub>ϕ</sub>(s) → scalar estimate of future reward<br><span class="gold">L<sub>V</sub> = mean[(V<sub>ϕ</sub>(s) − R̂)²]</span><br>80 Adam steps · learning rate 1 × 10<sup>−3</sup>`,explain:'The critic learns to predict the discounted reward-to-go targets. The same collected observations and returns are reused for 80 value updates after the single policy update.'},loop:{label:'COLLECT → UPDATE',equation:`50 epochs × 4000 env steps = 200,000 steps<br><span class="hi">collect → segment episodes → estimate</span><br>normalize Â → update π once → update V 80×`,explain:'At a terminal state, the bootstrap value is zero. At truncation or the epoch boundary, the current value prediction bootstraps the final segment. Episode buffers are then cleared; epoch buffers are optimized together.'}};
+const $=s=>document.querySelector(s);let chapter='gae',simRunning=false,stepCount=0,episodeSteps=0,epoch=1,episodeReturn=0,angle=.05,angularVel=0,cartX=0,history=[],pollTimer=null,fileHandle=null,physicsAccumulator=0,frameLast=0,action=0,prob=[.5,.5];
+// Three.js scene
+const canvas=$('#scene'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0c121d,12,27);const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,5.1,10.8);const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,1.1,0);controls.minDistance=6;controls.maxDistance=17;controls.maxPolarAngle=Math.PI*.48;
+scene.add(new THREE.HemisphereLight(0xbddcff,0x1b2832,2));const keyLight=new THREE.DirectionalLight(0xeaf7ff,3);keyLight.position.set(-4,8,5);keyLight.castShadow=true;scene.add(keyLight);const rimLight=new THREE.PointLight(0x57dccc,18,12);rimLight.position.set(3,3,1);scene.add(rimLight);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x111a27,roughness:.82,metalness:.1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.07;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(24,48,0x355164,0x203043);grid.position.y=-.055;scene.add(grid);
+const rail=new THREE.Mesh(new THREE.BoxGeometry(7,.09,.45),new THREE.MeshStandardMaterial({color:0x32465c,metalness:.65,roughness:.36}));rail.position.y=.13;rail.receiveShadow=true;scene.add(rail);
+const cart=new THREE.Group();scene.add(cart);const cartBody=new THREE.Mesh(new THREE.BoxGeometry(1.02,.42,.72),new THREE.MeshStandardMaterial({color:0x39bdb0,metalness:.48,roughness:.3,emissive:0x0a3331}));cartBody.position.y=.52;cartBody.castShadow=true;cart.add(cartBody);const top=new THREE.Mesh(new THREE.BoxGeometry(.64,.12,.55),new THREE.MeshStandardMaterial({color:0xa0fff0,metalness:.35,roughness:.25}));top.position.y=.8;cart.add(top);const wheels=[];for(const x of [-.34,.34])for(const z of [-.4,.4]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.1,24),new THREE.MeshStandardMaterial({color:0x17222f,metalness:.7,roughness:.3}));w.rotation.z=Math.PI/2;w.position.set(x,.22,z);w.castShadow=true;cart.add(w);wheels.push(w)}
+const pivot=new THREE.Group();pivot.position.set(0,.83,0);cart.add(pivot);const rod=new THREE.Mesh(new THREE.BoxGeometry(.105,2.5,.105),new THREE.MeshStandardMaterial({color:0xffbd69,metalness:.28,roughness:.3,emissive:0x38210c}));rod.position.y=1.25;rod.castShadow=true;pivot.add(rod);const tip=new THREE.Mesh(new THREE.SphereGeometry(.15,20,16),new THREE.MeshStandardMaterial({color:0xffe2ac,emissive:0x553010,roughness:.3}));tip.position.y=2.5;pivot.add(tip);const joint=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),new THREE.MeshStandardMaterial({color:0x91a3bb,metalness:.8,roughness:.25}));joint.position.y=.83;cart.add(joint);
+const lightDot=new THREE.Mesh(new THREE.SphereGeometry(.08,12,12),new THREE.MeshBasicMaterial({color:0x65e0d0}));lightDot.position.set(0,3.7,0);scene.add(lightDot);for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65+i*.38,.012,6,80),new THREE.MeshBasicMaterial({color:0x3e7382,transparent:true,opacity:.2-i*.04}));ring.rotation.x=Math.PI/2;ring.position.y=-.02+i*.005;scene.add(ring)}
+function resizeScene(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resizeScene).observe($('#sceneWrap'));
+// Tiny teaching surrogate: policy probabilities use the state and gently improve after each simulated epoch.
+function policy(s){const [x,xd,th,thd]=s;const bias=1+Math.min(epoch,25)*.035;let z=bias*(5.2*th+1.05*thd+.34*x+.18*xd)+Math.sin(stepCount*.021)*.16;z=Math.max(-5,Math.min(5,z));const p1=1/(1+Math.exp(-z));return [1-p1,p1]}
+function physics(dt){const s=[cartX,0,angle,angularVel];prob=policy(s);action=Math.random()<prob[1]?1:0;const force=action?10:-10,g=9.8,mc=1,mp=.1,len=.5,total=mc+mp,co=Math.cos(angle),si=Math.sin(angle);const temp=(force+mp*len*angularVel*angularVel*si)/total;const acc=(g*si-co*temp)/(len*(4/3-mp*co*co/total));const xacc=temp-mp*len*acc*co/total;angularVel+=acc*dt;angle+=angularVel*dt;cartX+=xacc*dt;cartX=Math.max(-3.4,Math.min(3.4,cartX));episodeSteps++;stepCount++;episodeReturn++;if(stepCount%4000===0){epoch=Math.min(50,Math.floor(stepCount/4000)+1);updateMetrics()}if(Math.abs(angle)>.3||Math.abs(cartX)>2.4||episodeSteps>=500){history.push(Math.min(episodeReturn,500));if(history.length>80)history.shift();episodeSteps=0;episodeReturn=0;angle=(Math.random()-.5)*.04;angularVel=0;cartX=0;updateMetrics()}updateReadouts()}
+function animate(ts=0){requestAnimationFrame(animate);const dt=Math.min((ts-frameLast)/1000,.05);frameLast=ts;if(simRunning){physicsAccumulator+=dt*Number($('#speed').value)*1.6;let n=0;while(physicsAccumulator>1/60&&n<8){physics(1/60);physicsAccumulator-=1/60;n++}}cart.position.x=cartX;pivot.rotation.z=-angle;for(const w of wheels)w.rotation.x+=dt*(simRunning?cartX*.8:0);controls.update();renderer.render(scene,camera)}animate();
+function updateReadouts(){$('#angleRead').textContent=(angle*180/Math.PI).toFixed(1)+'°';$('#positionRead').textContent=cartX.toFixed(2)+' m';$('#stepRead').textContent=stepCount.toLocaleString();$('#actionPill').textContent='ACTION · '+(action?'RIGHT':'LEFT');$('#probRead').textContent=`P = ${prob[0].toFixed(2)} / ${prob[1].toFixed(2)}`;$('#epochLabel').textContent=`EPOCH ${String(epoch).padStart(2,'0')} / 50`;drawNetwork()}
+function updateMetrics(){const score=history.length?Math.round(history.slice(-10).reduce((a,b)=>a+b,0)/Math.min(10,history.length)):0;$('#returnMetric').textContent=history.length?score:'—';$('#piMetric').textContent=history.length?(-.2+Math.random()*.4).toFixed(3):'—';$('#vMetric').textContent=history.length?(Math.max(.02,1.8/Math.sqrt(epoch)+Math.random()*.15)).toFixed(3):'—';drawChart()}
+$('#runBtn').onclick=()=>{simRunning=!simRunning;$('#runBtn').textContent=simRunning?'Ⅱ Pause training sim':'▶ Start training sim';$('#pauseBtn').textContent=simRunning?'Ⅱ Pause':'▶ Resume'};$('#pauseBtn').onclick=()=>{simRunning=!simRunning;$('#pauseBtn').textContent=simRunning?'Ⅱ Pause':'▶ Resume';$('#runBtn').textContent=simRunning?'Ⅱ Pause training sim':'▶ Start training sim'};$('#stepBtn').onclick=()=>{physics(1/60);updateMetrics()};$('#resetBtn').onclick=()=>{stepCount=0;episodeSteps=0;episodeReturn=0;angle=.05;angularVel=0;cartX=0;history=[];epoch=1;updateReadouts();updateMetrics()};$('#speed').oninput=e=>$('#speedLabel').textContent=e.target.value+'×';
+// Layered policy network illustration
+function drawNetwork(){const c=$('#netCanvas'),r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);if(!r.width||!r.height)return;c.width=r.width*dpr;c.height=r.height*dpr;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);const W=r.width,H=r.height,cols=[4,8,8,2],xs=[W*.07,W*.36,W*.66,W*.94],nodes=[];for(let l=0;l<cols.length;l++){nodes[l]=[];for(let j=0;j<cols[l];j++){const y=H*(.15+.7*(j+.5)/cols[l]);nodes[l].push([xs[l],y])}}ctx.lineWidth=.55;for(let l=0;l<3;l++)for(const a of nodes[l])for(const b of nodes[l+1]){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=l===2?(b===nodes[3][0]?'rgba(101,224,208,.42)':'rgba(255,189,105,.42)'):'rgba(104,128,157,.18)';ctx.stroke()}for(let l=0;l<nodes.length;l++)for(let j=0;j<nodes[l].length;j++){const [x,y]=nodes[l][j],rad=l===0?4.7:l===3?7:3.8;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fillStyle=l===3?(j===0?'#65e0d0':'#ffbd69'):(l===0?['#77a7ff','#83d5e0','#ffbd69','#7d9aff'][j]:'#384a63');ctx.fill();if(l===3){ctx.shadowBlur=13;ctx.shadowColor=ctx.fillStyle;ctx.fill();ctx.shadowBlur=0}}}
+function drawChart(){const c=$('#chart'),r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);if(!r.width||!r.height)return;c.width=r.width*dpr;c.height=r.height*dpr;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);const W=r.width,H=r.height,p={l:28,r:6,t:8,b:17};ctx.font='9px DM Mono';ctx.fillStyle='#708197';ctx.strokeStyle='#263346';for(let j=0;j<3;j++){const y=p.t+(H-p.t-p.b)*j/2;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(W-p.r,y);ctx.stroke();ctx.fillText(String(500-j*250),1,y+3)}ctx.fillText('episode return',p.l,H-2);if(history.length<2)return;ctx.beginPath();history.forEach((v,i)=>{const x=p.l+(W-p.l-p.r)*i/(history.length-1),y=p.t+(H-p.t-p.b)*(1-Math.min(v,500)/500);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});const grad=ctx.createLinearGradient(0,p.t,0,H-p.b);grad.addColorStop(0,'#65e0d0');grad.addColorStop(1,'#77a7ff');ctx.strokeStyle=grad;ctx.lineWidth=2;ctx.stroke()}
+function showChapter(name){chapter=name;document.querySelectorAll('.chapter').forEach(b=>b.classList.toggle('active',b.dataset.ch===name));const info=chapterInfo[name],range=lineRanges[name];$('#equation').innerHTML=info.equation;$('#explain').textContent=info.explain;$('#focusLabel').textContent=info.label;renderSource(range)}document.querySelectorAll('.chapter').forEach(b=>b.onclick=()=>showChapter(b.dataset.ch));
+function renderSource(range=lineRanges[chapter]){const root=$('#sourceView'),lines=source.text.replace(/\r/g,'').split('\n');root.innerHTML='';lines.forEach((line,i)=>{const row=document.createElement('div');row.className='code-row'+(i+1>=range[0]&&i+1<=range[1]?' active':'');const no=document.createElement('span');no.className='line-no';no.textContent=i+1;const txt=document.createElement('span');txt.className='line-text';txt.textContent=line||' ';row.append(no,txt);root.append(row)});const first=root.querySelector('.active');if(first)first.scrollIntoView({block:'center'})}
+function setSource(text,name){source.text=text;source.name=name;$('#sourcePath').textContent=name;$('#syncLabel').textContent='SOURCE · '+(name.includes('embedded')?'EMBEDDED SNAPSHOT':'CONNECTED');renderSource();notify('Source loaded · '+text.split('\n').length+' lines')}
+$('#loadBtn').onclick=()=>$('#fileInput').click();$('#fileInput').onchange=async e=>{const f=e.target.files?.[0];if(f)setSource(await f.text(),f.name)};
+$('#connectBtn').onclick=async()=>{if(!window.showOpenFilePicker){$('#fileInput').click();notify('Choose the source file; edit watching needs Chromium.');return}try{const [h]=await window.showOpenFilePicker({multiple:false,types:[{description:'Python source',accept:{'text/x-python':['.py']}}]});fileHandle=h;const f=await h.getFile();setSource(await f.text(),f.name);$('#sourcePath').textContent=f.name+' · live watch ready';startWatch()}catch(e){if(e.name!=='AbortError')notify('Could not open file: '+e.message)}};
+$('#watchBtn').onclick=async()=>{if(!fileHandle){if(!window.showOpenFilePicker){$('#fileInput').click();notify('Watch edits requires Chrome or Edge.');return}try{const [h]=await window.showOpenFilePicker({types:[{description:'Python source',accept:{'text/x-python':['.py']}}]});fileHandle=h;const f=await h.getFile();setSource(await f.text(),f.name)}catch(e){if(e.name!=='AbortError')notify(e.message);return}}startWatch()};async function startWatch(){if(!fileHandle)return;if(pollTimer){clearInterval(pollTimer);pollTimer=null;$('#watchBtn').textContent='Watch edits';notify('File watching stopped');return}if(fileHandle.queryPermission&&await fileHandle.queryPermission({mode:'read'})!=='granted'){const p=await fileHandle.requestPermission({mode:'read'});if(p!=='granted'){notify('Read permission is needed to watch edits');return}}let last='';pollTimer=setInterval(async()=>{try{const f=await fileHandle.getFile(),t=await f.text();if(t!==last&&t!==source.text){last=t;setSource(t,f.name);$('#sourcePath').textContent=f.name+' · updated '+new Date().toLocaleTimeString()} }catch(e){clearInterval(pollTimer);pollTimer=null}},900);$('#watchBtn').textContent='Stop watching';notify('Watching ppo1.py for edits')}
+function notify(s){const t=$('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+renderSource();drawNetwork();drawChart();updateReadouts();updateMetrics();
+</script>
+</body></html>

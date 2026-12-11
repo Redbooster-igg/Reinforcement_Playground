@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LunarLander-v2 · Trained PPO 2D Visualizer</title>
+<style>
+:root{
+  --bg:#070b12;--panel:#0f1623;--panel2:#131c2c;--line:#233146;
+  --text:#edf2fa;--muted:#8a99af;--cyan:#65e0d0;--blue:#77a7ff;
+  --amber:#ffbd69;--pink:#f47ba8;--green:#80e2a4;--red:#ff6b7a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sans:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 65% -15%,#182942 0,transparent 48%),var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh}
+button,select,input{font:inherit;color:inherit}
+header{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#070b12d9;backdrop-filter:blur(12px);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:34px;height:34px;border:1px solid #3c6563;background:linear-gradient(135deg,#173536,#142030);border-radius:10px;display:grid;place-items:center;color:var(--cyan);font:700 13px var(--mono)}
+.brand-title{font-weight:700;font-size:15px;letter-spacing:.01em}
+.brand-sub{color:var(--muted);font:11px var(--mono);margin-top:2px}
+.head-right{display:flex;gap:10px;align-items:center}
+.pill{border:1px solid var(--line);color:#b7c5d8;border-radius:20px;padding:6px 11px;font:11px var(--mono);display:inline-flex;align-items:center;gap:7px}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+main{max-width:1420px;margin:0 auto;padding:22px 24px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,.95fr);gap:16px}
+.card{background:linear-gradient(155deg,var(--panel),#0b111b);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #1d293b;gap:10px;flex-wrap:wrap}
+.card-title{font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
+.num{font:11px var(--mono);color:var(--cyan)}
+.subtle{font:11px var(--mono);color:var(--muted)}
+#stageWrap{position:relative;aspect-ratio:600/400;background:#080d16;width:100%}
+#stage{width:100%;height:100%;display:block}
+.hud-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;gap:8px;flex-wrap:wrap}
+.tag{background:#090f1acc;border:1px solid #28384f;border-radius:7px;padding:5px 9px;font:11px var(--mono);color:#c7d4e6}
+.tag.landed{border-color:#3a7d58;color:var(--green);background:#0d2218d9}
+.tag.crashed{border-color:#7d3a46;color:var(--red);background:#251015d9}
+.hud-bottom{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;pointer-events:none}
+.stat{background:#090f1acc;border:1px solid #243347;border-radius:7px;padding:6px 8px;font:10px var(--mono);color:var(--muted)}
+.stat b{display:block;color:var(--text);font-size:12px;margin-top:2px;font-weight:600}
+.controls{padding:11px 14px;display:flex;gap:8px;align-items:center;border-top:1px solid #1d293b;flex-wrap:wrap}
+.btn{border:1px solid #324259;background:#162030;border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:#6880a0;background:#1d2a3d}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#061213;font-weight:700}
+.btn.primary:hover{background:#8ef0e3}
+select.ep-select{background:#121b29;border:1px solid #324259;border-radius:8px;padding:7px 10px;font:12px var(--mono);max-width:290px}
+.speed-wrap{margin-left:auto;display:flex;align-items:center;gap:8px;font:11px var(--mono);color:var(--muted)}
+.speed-wrap input{width:95px;accent-color:var(--cyan)}
+.scrubber{width:100%;accent-color:var(--cyan);margin-top:2px}
+.side-col{display:flex;flex-direction:column;gap:16px}
+.pad{padding:14px 16px}
+.prob-row{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:10px;margin-bottom:9px;font:11px var(--mono)}
+.prob-row:last-child{margin-bottom:0}
+.bar-bg{height:10px;background:#0a1019;border:1px solid #1f2c3f;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:99px;transition:width .06s linear}
+.prob-row.active .bar-fill{background:linear-gradient(90deg,var(--amber),#ffdf8d);box-shadow:0 0 10px #ffbd6977}
+.prob-row.active .act-name{color:var(--amber);font-weight:700}
+.metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.metric{background:#0b111b;border:1px solid #1f2b3d;border-radius:8px;padding:9px 10px}
+.metric-label{font:10px var(--mono);color:var(--muted);text-transform:uppercase}
+.metric-val{font:700 16px var(--mono);margin-top:4px;color:var(--cyan)}
+.obs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.obs-cell{background:#0b111b;border:1px solid #1d293b;border-radius:7px;padding:6px 8px;font:10px var(--mono)}
+.obs-cell span{color:var(--muted);display:block}
+.obs-cell b{color:var(--text);font-size:11px;margin-top:2px;display:block}
+.chart-wrap{height:160px;width:100%}
+.chart-wrap canvas{width:100%;height:100%;display:block}
+.hidden{display:none}
+@media(max-width:980px){
+  .grid{grid-template-columns:1fr}
+  .hud-bottom{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">LL</div>
+    <div>
+      <div class="brand-title">LunarLander-v2 · 2D Physics &amp; Policy Visualizer</div>
+      <div class="brand-sub" id="subtitle">Real Box2D rollouts from trained Stable-Baselines3 PPO</div>
+    </div>
+  </div>
+  <div class="head-right">
+    <span class="pill"><span class="dot"></span><span id="epCountPill">0 episodes</span></span>
+    <button class="btn" id="loadBtn">Load Rollout JSON</button>
+    <input type="file" id="fileInput" class="hidden" accept=".json,application/json">
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">01</span> 2D Box2D Simulation Playback</div>
+        <select id="epSelect" class="ep-select"></select>
+      </div>
+      <div id="stageWrap">
+        <canvas id="stage" width="900" height="600"></canvas>
+        <div class="hud-top">
+          <span class="tag" id="stepTag">STEP 0 / 0</span>
+          <span class="tag" id="actionTag">ACTION · NOP</span>
+          <span class="tag" id="outcomeTag">—</span>
+        </div>
+        <div class="hud-bottom">
+          <div class="stat">RETURN<b id="retRead">0.0</b></div>
+          <div class="stat">POS (x, y)<b id="posRead">0.00, 0.00</b></div>
+          <div class="stat">VEL (vx, vy)<b id="velRead">0.00, 0.00</b></div>
+          <div class="stat">ANGLE / ω<b id="angRead">0.0° / 0.00</b></div>
+          <div class="stat">LEGS (L / R)<b id="legRead">AIR / AIR</b></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="playBtn">▶ Play</button>
+        <button class="btn" id="stepBackBtn">↤ −1</button>
+        <button class="btn" id="stepFwdBtn">↦ +1</button>
+        <button class="btn" id="resetBtn">↻ Reset</button>
+        <div class="speed-wrap">
+          <span>SPEED</span>
+          <input type="range" id="speedSlider" min="0.25" max="3" step="0.25" value="1">
+          <span id="speedLabel">1.0×</span>
+        </div>
+        <input type="range" id="scrubber" class="scrubber" min="0" max="0" value="0">
+      </div>
+    </section>
+
+    <div class="side-col">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="num">02</span> Live Actor Policy · π(a|s)</div>
+          <span class="subtle">Real network probabilities</span>
+        </div>
+        <div class="pad">
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Critic V(s)</div><div class="metric-val" id="valRead">—</div></div>
+            <div class="metric"><div class="metric-label">Step Reward</div><div class="metric-val" id="rewRead">—</div></div>
+            <div class="metric"><div class="metric-label">Ep Return</div><div class="metric-val" id="epRetRead">—</div></div>
+          </div>
+          <div id="probBars"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="num">03</span> State Vector · s ∈ ℝ⁸</div>
+          <span class="subtle">Observation</span>
+        </div>
+        <div class="pad">
+          <div class="obs-grid" id="obsGrid"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="num">04</span> Training Progress · EvalCallback</div>
+          <span class="subtle" id="curveSummary">Solved ≥ 200</span>
+        </div>
+        <div class="pad">
+          <div class="chart-wrap"><canvas id="curveCanvas" width="460" height="170"></canvas></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script id="rollout-data" type="application/json">{"env_id":"LunarLander-v2","training_curve":[],"episodes":[]}</script>
+<script>
+const WORLD_W = 20.0;
+const WORLD_H = 400.0 / 30.0;
+const ACTIONS = ["NOP", "LEFT", "MAIN", "RIGHT"];
+const OBS_LABELS = ["x", "y", "vx", "vy", "angle", "ang_vel", "leg_L", "leg_R"];
+
+let data = JSON.parse(document.getElementById("rollout-data").textContent || "{}");
+let epIndex = 0;
+let frameIndex = 0;
+let playing = true;
+let speed = 1.0;
+let accum = 0;
+let lastTs = 0;
+
+const stage = document.getElementById("stage");
+const ctx = stage.getContext("2d");
+const curveCanvas = document.getElementById("curveCanvas");
+const cctx = curveCanvas.getContext("2d");
+
+const epSelect = document.getElementById("epSelect");
+const scrubber = document.getElementById("scrubber");
+const playBtn = document.getElementById("playBtn");
+const speedSlider = document.getElementById("speedSlider");
+const speedLabel = document.getElementById("speedLabel");
+
+// Static deterministic starfield
+const stars = Array.from({length: 75}, (_, i) => ({
+  x: ((i * 197 + 31) % 900),
+  y: ((i * 113 + 17) % 410),
+  r: (i % 3 === 0 ? 1.6 : 1.0),
+  a: 0.25 + ((i * 37) % 60) / 100
+}));
+
+function worldToPx(wx, wy, w, h) {
+  return [(wx / WORLD_W) * w, h - (wy / WORLD_H) * h];
+}
+
+function drawPoly(points, cx, cy, angle, w, h, fill, stroke, lineWidth = 1.5) {
+  const ca = Math.cos(angle), sa = Math.sin(angle);
+  ctx.beginPath();
+  points.forEach(([lx, ly], idx) => {
+    const wx = cx + lx * ca - ly * sa;
+    const wy = cy + lx * sa + ly * ca;
+    const [px, py] = worldToPx(wx, wy, w, h);
+    if (idx === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  });
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+}
+
+function initUI() {
+  const eps = data.episodes || [];
+  document.getElementById("epCountPill").textContent = `${eps.length} episode${eps.length === 1 ? "" : "s"}`;
+  epSelect.innerHTML = "";
+  eps.forEach((ep, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `Ep ${idx + 1} · Seed ${ep.seed} · ${ep.return >= 0 ? "+" : ""}${ep.return.toFixed(1)} (${ep.outcome})`;
+    epSelect.appendChild(opt);
+  });
+  epIndex = 0;
+  frameIndex = 0;
+  syncScrubber();
+  drawTrainingCurve();
+  renderCurrent();
+}
+
+function syncScrubber() {
+  const ep = (data.episodes || [])[epIndex];
+  const maxIdx = ep && ep.frames.length ? ep.frames.length - 1 : 0;
+  scrubber.max = maxIdx;
+  scrubber.value = Math.min(frameIndex, maxIdx);
+}
+
+function renderCurrent() {
+  const w = stage.width, h = stage.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Night sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#060b14");
+  sky.addColorStop(1, "#0f192b");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  // Stars
+  stars.forEach(s => {
+    ctx.fillStyle = `rgba(185,210,255,${s.a})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  const ep = (data.episodes || [])[epIndex];
+  if (!ep || !ep.frames.length) {
+    ctx.fillStyle = "#8a99af";
+    ctx.font = "16px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("No rollout data loaded. Run lunar_lander.py or click 'Load Rollout JSON'.", w / 2, h / 2);
+    return;
+  }
+
+  const frames = ep.frames;
+  const f = frames[Math.min(frameIndex, frames.length - 1)];
+
+  // Terrain
+  if (ep.terrain && ep.terrain.length) {
+    ctx.beginPath();
+    ep.terrain.forEach(([tx, ty], i) => {
+      const [px, py] = worldToPx(tx, ty, w, h);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    const moonGrad = ctx.createLinearGradient(0, h * 0.55, 0, h);
+    moonGrad.addColorStop(0, "#243147");
+    moonGrad.addColorStop(1, "#121a28");
+    ctx.fillStyle = moonGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#5c7599";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Helipad & Flags
+  if (ep.helipad) {
+    const [hx1, hy] = worldToPx(ep.helipad.x1, ep.helipad.y, w, h);
+    const [hx2] = worldToPx(ep.helipad.x2, ep.helipad.y, w, h);
+    ctx.strokeStyle = "#ffbd69";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(hx1, hy);
+    ctx.lineTo(hx2, hy);
+    ctx.stroke();
+
+    [hx1, hx2].forEach(fx => {
+      ctx.strokeStyle = "#dce6f5";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(fx, hy);
+      ctx.lineTo(fx, hy - 44);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffbd69";
+      ctx.beginPath();
+      ctx.moveTo(fx, hy - 44);
+      ctx.lineTo(fx + 18, hy - 37);
+      ctx.lineTo(fx, hy - 30);
+      ctx.closePath();
+      ctx.fill();
+    });
+  }
+
+  // Trajectory ribbon
+  ctx.beginPath();
+  const startTrail = Math.max(0, frameIndex - 120);
+  for (let i = startTrail; i <= frameIndex; i++) {
+    const [px, py] = worldToPx(frames[i].x, frames[i].y, w, h);
+    if (i === startTrail) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = "rgba(101, 224, 208, 0.55)";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Thruster flames
+  const flicker = 0.85 + 0.3 * Math.sin(frameIndex * 1.9);
+  if (f.act === 2) {
+    drawPoly(
+      [[-7/30, -10/30], [7/30, -10/30], [0, (-34 * flicker)/30]],
+      f.x, f.y, f.a, w, h, "rgba(255,150,55,0.92)", "#ffd580", 1
+    );
+  } else if (f.act === 1) {
+    drawPoly(
+      [[-17/30, 9/30], [-17/30, 1/30], [(-33 * flicker)/30, 5/30]],
+      f.x, f.y, f.a, w, h, "rgba(101,224,208,0.92)", "#b8fff5", 1
+    );
+  } else if (f.act === 3) {
+    drawPoly(
+      [[17/30, 9/30], [17/30, 1/30], [(33 * flicker)/30, 5/30]],
+      f.x, f.y, f.a, w, h, "rgba(101,224,208,0.92)", "#b8fff5", 1
+    );
+  }
+
+  // Legs
+  const legPoly = [[-2/30, -8/30], [2/30, -8/30], [2/30, 8/30], [-2/30, 8/30]];
+  (f.legs || []).forEach(leg => {
+    drawPoly(
+      legPoly, leg.x, leg.y, leg.a, w, h,
+      leg.c ? "#80e2a4" : "#96a9c4",
+      leg.c ? "#d2ffe3" : "#ced9e8", 1.2
+    );
+  });
+
+  // Lander body
+  const landerPoly = [
+    [-14/30, 17/30], [-17/30, 0], [-17/30, -10/30],
+    [17/30, -10/30], [17/30, 0], [14/30, 17/30]
+  ];
+  drawPoly(landerPoly, f.x, f.y, f.a, w, h, "#6ea3ff", "#e6f0ff", 2);
+
+  // HUD readouts
+  document.getElementById("stepTag").textContent = `STEP ${frameIndex + 1} / ${frames.length}`;
+  const actName = typeof f.act === "number" ? ACTIONS[f.act] : JSON.stringify(f.act);
+  document.getElementById("actionTag").textContent = `ACTION · ${actName}`;
+
+  const outTag = document.getElementById("outcomeTag");
+  outTag.textContent = `${ep.outcome} · ${ep.return.toFixed(1)}`;
+  outTag.className = "tag " + (ep.outcome === "LANDED" ? "landed" : "crashed");
+
+  document.getElementById("retRead").textContent = f.ret.toFixed(1);
+  document.getElementById("posRead").textContent = `${f.obs[0].toFixed(2)}, ${f.obs[1].toFixed(2)}`;
+  document.getElementById("velRead").textContent = `${f.vx.toFixed(2)}, ${f.vy.toFixed(2)}`;
+  document.getElementById("angRead").textContent = `${(f.a * 180 / Math.PI).toFixed(1)}° / ${f.va.toFixed(2)}`;
+  const l0 = f.legs[0]?.c ? "PAD" : "AIR";
+  const l1 = f.legs[1]?.c ? "PAD" : "AIR";
+  document.getElementById("legRead").textContent = `${l0} / ${l1}`;
+
+  document.getElementById("valRead").textContent = f.val.toFixed(2);
+  document.getElementById("rewRead").textContent = (f.rew >= 0 ? "+" : "") + f.rew.toFixed(2);
+  document.getElementById("epRetRead").textContent = f.ret.toFixed(1);
+
+  // Policy action probability bars
+  const probBars = document.getElementById("probBars");
+  probBars.innerHTML = "";
+  (f.probs || []).forEach((p, idx) => {
+    const row = document.createElement("div");
+    row.className = "prob-row" + (f.act === idx ? " active" : "");
+    row.innerHTML = `
+      <span class="act-name">${idx}: ${ACTIONS[idx] || idx}</span>
+      <div class="bar-bg"><div class="bar-fill" style="width:${(p * 100).toFixed(1)}%"></div></div>
+      <span>${(p * 100).toFixed(1)}%</span>
+    `;
+    probBars.appendChild(row);
+  });
+
+  // Observation vector grid
+  const obsGrid = document.getElementById("obsGrid");
+  obsGrid.innerHTML = "";
+  (f.obs || []).forEach((v, i) => {
+    const cell = document.createElement("div");
+    cell.className = "obs-cell";
+    cell.innerHTML = `<span>${OBS_LABELS[i]}</span><b>${v.toFixed(3)}</b>`;
+    obsGrid.appendChild(cell);
+  });
+
+  syncScrubber();
+}
+
+function drawTrainingCurve() {
+  const w = curveCanvas.width, h = curveCanvas.height;
+  cctx.clearRect(0, 0, w, h);
+  const curve = data.training_curve || [];
+  if (!curve.length) {
+    cctx.fillStyle = "#8a99af";
+    cctx.font = "12px monospace";
+    cctx.fillText("No EvalCallback curve found yet.", 16, h / 2);
+    return;
+  }
+
+  const padL = 44, padR = 14, padT = 14, padB = 26;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const minT = curve[0].t, maxT = Math.max(curve[curve.length - 1].t, minT + 1);
+  const vals = curve.flatMap(d => [d.mean - d.std, d.mean + d.std, 200]);
+  const minY = Math.min(-150, ...vals);
+  const maxY = Math.max(300, ...vals);
+
+  const tx = t => padL + ((t - minT) / (maxT - minT)) * cw;
+  const ty = v => padT + ch - ((v - minY) / (maxY - minY)) * ch;
+
+  // 200 solved line
+  const y200 = ty(200);
+  cctx.strokeStyle = "rgba(128,226,164,0.45)";
+  cctx.setLineDash([4, 4]);
+  cctx.beginPath();
+  cctx.moveTo(padL, y200);
+  cctx.lineTo(w - padR, y200);
+  cctx.stroke();
+  cctx.setLineDash([]);
+  cctx.fillStyle = "#80e2a4";
+  cctx.font = "10px monospace";
+  cctx.fillText("200", 8, y200 + 3);
+
+  // Std shaded band
+  cctx.beginPath();
+  curve.forEach((d, i) => {
+    const x = tx(d.t), y = ty(d.mean + d.std);
+    if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+  });
+  for (let i = curve.length - 1; i >= 0; i--) {
+    cctx.lineTo(tx(curve[i].t), ty(curve[i].mean - curve[i].std));
+  }
+  cctx.closePath();
+  cctx.fillStyle = "rgba(101, 224, 208, 0.16)";
+  cctx.fill();
+
+  // Mean line
+  cctx.beginPath();
+  curve.forEach((d, i) => {
+    const x = tx(d.t), y = ty(d.mean);
+    if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+  });
+  cctx.strokeStyle = "#65e0d0";
+  cctx.lineWidth = 2.2;
+  cctx.stroke();
+
+  const last = curve[curve.length - 1];
+  document.getElementById("curveSummary").textContent = `Latest: ${last.mean.toFixed(1)} ± ${last.std.toFixed(1)} @ ${(last.t/1000).toFixed(0)}k`;
+}
+
+function tick(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.1, (ts - lastTs) / 1000);
+  lastTs = ts;
+
+  const ep = (data.episodes || [])[epIndex];
+  if (playing && ep && ep.frames.length) {
+    accum += dt * 45 * speed;
+    if (accum >= 1) {
+      const steps = Math.floor(accum);
+      accum -= steps;
+      frameIndex += steps;
+      if (frameIndex >= ep.frames.length) {
+        epIndex = (epIndex + 1) % data.episodes.length;
+        epSelect.value = epIndex;
+        frameIndex = 0;
+      }
+      renderCurrent();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+playBtn.addEventListener("click", () => {
+  playing = !playing;
+  playBtn.textContent = playing ? "Ⅱ Pause" : "▶ Play";
+});
+document.getElementById("stepBackBtn").addEventListener("click", () => {
+  playing = false; playBtn.textContent = "▶ Play";
+  frameIndex = Math.max(0, frameIndex - 1);
+  renderCurrent();
+});
+document.getElementById("stepFwdBtn").addEventListener("click", () => {
+  playing = false; playBtn.textContent = "▶ Play";
+  const ep = (data.episodes || [])[epIndex];
+  if (ep) frameIndex = Math.min(ep.frames.length - 1, frameIndex + 1);
+  renderCurrent();
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  frameIndex = 0;
+  renderCurrent();
+});
+epSelect.addEventListener("change", () => {
+  epIndex = Number(epSelect.value);
+  frameIndex = 0;
+  renderCurrent();
+});
+scrubber.addEventListener("input", () => {
+  playing = false; playBtn.textContent = "▶ Play";
+  frameIndex = Number(scrubber.value);
+  renderCurrent();
+});
+speedSlider.addEventListener("input", () => {
+  speed = Number(speedSlider.value);
+  speedLabel.textContent = `${speed.toFixed(2).replace(/\.00$/, ".0")}×`;
+});
+document.getElementById("loadBtn").addEventListener("click", () => {
+  document.getElementById("fileInput").click();
+});
+document.getElementById("fileInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  data = JSON.parse(await file.text());
+  initUI();
+});
+
+initUI();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

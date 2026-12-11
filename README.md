@@ -19,6 +19,15 @@ Install dependencies:
 poetry install
 ```
 
+Run the scripts with Poetry so they use the project's virtual environment:
+```
+poetry run python ppo.py
+```
+Running `python ppo.py` directly uses whichever Python is first on your `PATH`;
+that interpreter may not have the project dependencies installed. To activate
+the Poetry environment for a shell, run `poetry shell` first (or use
+`poetry run` for each command).
+
 Train agents:
 ```
 poetry run python ppo.py
